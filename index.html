@@ -156,6 +156,16 @@ $('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();render();
 // Live collaboration: Firebase Realtime Database
 let cloudDb=null, cloudRef=null, applyingRemote=false, cloudReady=false;
 const ROOM_KEY='wsc_room_id', CFG_KEY='wsc_firebase_config';
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAGAvQytEpOu5dwBTy11xFsUcSBcr67oZw",
+  authDomain: "wedding-seating-chart-8faf4.firebaseapp.com",
+  databaseURL: "https://wedding-seating-chart-8faf4-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "wedding-seating-chart-8faf4",
+  storageBucket: "wedding-seating-chart-8faf4.firebasestorage.app",
+  messagingSenderId: "214894401085",
+  appId: "1:214894401085:web:79313d3b7ffe207c563c54"
+};
+
 let roomId=new URLSearchParams(location.search).get('room') || localStorage.getItem(ROOM_KEY) || '';
 if(!roomId){const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);roomId='wsc-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
 localStorage.setItem(ROOM_KEY,roomId);
@@ -216,8 +226,7 @@ $('shareRoom').onclick=async()=>{
 };
 (async()=>{
  const raw=localStorage.getItem(CFG_KEY);
- if(raw){try{connectCloud(JSON.parse(raw))}catch(e){cloudStatus('Tap Connect cloud to configure sharing')}}
- else cloudStatus('Local mode · Connect cloud to enable live sharing');
+ try{connectCloud(raw ? JSON.parse(raw) : FIREBASE_CONFIG)}catch(e){cloudStatus('Firebase setup error: '+e.message)}
 })();
 fit();render();panel();
 </script></body></html>
