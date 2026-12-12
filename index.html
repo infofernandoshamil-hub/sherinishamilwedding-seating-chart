@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Wedding Seating Chart</title>
+<meta name="claude:search" content="Interactive wedding seating chart. Round tables on a floor plan with seats showing guest names; click a table to see who sits there, drag tables around, move guests between tables, switch between downstairs and upstairs, search guests and import a CSV guest list. Similar to wedding.studio seating chart.">
+<style>
+:root{--bg:#f6f4f1;--fg:#222;--card:#fff;--line:#d9d4cc;--mut:#777;--acc:#3b5bdb;--hit:#ffe066;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--fg:#eee;--card:#23252a;--line:#3a3d44;--mut:#9aa0a8;--acc:#8ea2ff;--hit:#8a7400;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181b;--fg:#eee;--card:#23252a;--line:#3a3d44;--mut:#9aa0a8;--acc:#8ea2ff;--hit:#8a7400;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+#bar h1{font-size:16px;margin:0 8px 0 0}#stats{font-size:12px;color:var(--mut);padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#q{width:140px}
+#main{flex:1;display:flex;min-height:0}
+#wrap{flex:1;overflow:auto;position:relative}
+#sizer{position:relative}
+#fl{position:absolute;left:0;top:0;transform-origin:0 0;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/24px 24px}
+#side{width:290px;overflow:auto;padding:10px;background:var(--card);border-left:1px solid var(--line)}
+#side h2{font-size:15px;margin:0 0 6px}#side small{color:var(--mut);font-weight:400}
+#side ul{list-style:none;margin:0;padding:0}#side li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);cursor:grab}
+#side li select{margin-left:auto;max-width:105px;font-size:12px;padding:2px}
+#side i,.lg i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:10px;color:var(--mut);font-size:12px}.lg span{display:flex;align-items:center;gap:4px}
+.w{color:#d9480f;font-weight:600}textarea{width:100%;height:240px;font-size:11px;background:var(--card);color:var(--fg)}
+.tbl{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:grab;user-select:none}
+.tbl.hd{width:320px;height:56px;border-radius:12px}
+.tbl.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}.tbl.hit{background:var(--hit)}
+.tbl b{font-size:22px;font-weight:800;line-height:1.1;z-index:2;text-align:center;text-shadow:0 1px 2px var(--card)}.tbl small{color:var(--mut);font-weight:600;z-index:2}.tbl small.w{color:#d9480f}
+.tbl.B{background:#fbe3ee}.tbl.G{background:#e3ecfb}.tbl.V{background:#fff3cf}.tbl.hit{background:var(--hit)}
+:root[data-theme="dark"] .tbl.B,:root[data-theme="dark"] .tbl.G,:root[data-theme="dark"] .tbl.V{filter:brightness(.55)}
+.st{position:absolute;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mut);box-sizing:border-box;pointer-events:none}
+.nm{position:absolute;transform:translate(-50%,-50%);font-size:8px;white-space:nowrap;pointer-events:none;display:none;color:var(--fg)}
+#fl.names .nm{display:block}
+.ent{position:absolute;width:260px;text-align:center;color:var(--mut);font-weight:600;letter-spacing:.12em;pointer-events:none}.ais{position:absolute;border-left:2px dashed var(--line);pointer-events:none}
+#side label{display:block;margin:6px 0;color:var(--mut);font-size:12px}#side input[type=number]{width:64px}#side input#pn{width:150px}.tbl b{text-align:center}
+.tbl.dec{border-radius:8px;border:2px dashed var(--mut);color:#222}.tbl.dec b{font-size:13px}
+.dk-dance{background:repeating-conic-gradient(#f4c1dc 0 25%,#bcd7f4 0 50%) 0 0/40px 40px!important}.dk-stage{background:#e8dfc9!important}.dk-buffet,.dk-bar,.dk-cake,.dk-photo{background:#dcecd9!important}.dk-text{background:transparent!important;border-style:dotted}
+@media print{#bar,#side{display:none!important}#main{display:block}#wrap{overflow:visible}#fl{print-color-adjust:exact;-webkit-print-color-adjust:exact}}\n@media(max-width:800px){#main{flex-direction:column}#side{width:auto;height:38%;border-left:0;border-top:1px solid var(--line)}}
+
+#collab{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#syncState{font-size:12px;color:var(--mut)}
+@media(max-width:800px){#bar{gap:5px}#bar button{font-size:12px}}
+</style></head><body>
+<div id="bar"><h1>Seating chart</h1>
+<button id="fd" class="on">Downstairs</button><button id="fu">Upstairs</button>
+<input id="q" placeholder="Search guest…">
+<label>Zoom <input id="z" type="range" min="0.3" max="1.2" step="0.05" style="width:90px"></label>
+<select id="add"><option value="">+ Add…</option><option value="r">Round table</option><option value="q">Rectangle table</option><option value="dance">Dance floor</option><option value="stage">Stage / DJ</option><option value="buffet">Buffet</option><option value="bar">Bar</option><option value="cake">Cake table</option><option value="photo">Photo booth</option><option value="text">Label</option></select><button id="undo">Undo</button><button id="imp">Import CSV</button><button id="exp">Export CSV</button><button id="xlsx">Download Excel</button><button id="print">Print</button><button id="rst">Reset</button><span id="stats">Guests: 0</span>
+<button id="setupCloud">Connect cloud</button><button id="shareRoom">Copy live link</button><span id="stt" style="color:var(--mut);font-size:12px"></span><input id="file" type="file" accept=".csv,text/csv" hidden></div>
+<div id="main"><div id="wrap"><div id="sizer"><div id="fl"></div></div></div><div id="side"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const D=[["Groom family 1",1,"G2"],["Groom family 2",1,"G2"],["Groom family 3",1,"G2"],["Groom family 4",1,"G2"],["Groom family 5",1,"G2"],["achchi 1",1,"G2"],["achchi 2",1,"G2"],["anton bappa 1",1,"G2"],["anton bappa 2",1,"G2"],["Kanthi nanda( seeyge akka)",1,"G2"],["ganga punchi 1",2,"G2"],["ganga punchi 2",2,"G2"],["ganga punchi 3",2,"G2"],["rimasha 1",2,"G2"],["rimasha 2",2,"G2"],["podi punchi 1",2,"G2"],["podi punchi 2",2,"G2"],["podi punchi 3",2,"G2"],["podi punchi 4",2,"G2"],["nanda (geethas mom)",3,"G2"],["Jeewan aiya 1",3,"G2"],["Jeewan aiya 2",3,"G2"],["Jeewan aiya 3",3,"G2"],["kasun aiyya (3) 1",3,"G2"],["kasun aiyya (3) 2",3,"G2"],["kasun aiyya (3) 3",3,"G2"],["kasun aiyya (3) 4",3,"G2"],["geetha punchi 1",3,"G2"],["geetha punchi 2",3,"G2"],["chooy akka 1",4,"G2"],["chooy akka 2",4,"G2"],["Nadeeshani 1",4,"G2"],["Nadeeshani 2",4,"G2"],["Nadeeshani 3",4,"G2"],["Nadeeshani 4",4,"G2"],["Mari achchi 1",4,"G2"],["Mari achchi 2",4,"G2"],["loku mahppa 1",5,"G1"],["loku mahppa 2",5,"G1"],["dasun aiyya 1",5,"G1"],["dasun aiyya 2",5,"G1"],["dasun aiyya 3",5,"G1"],["kasun aiyya 1",5,"G1"],["kasun aiyya 2",5,"G1"],["kasun aiyya 3",5,"G1"],["kasun aiyya 4",5,"G1"],["fr.mahhpa",5,"G1"],["lalmahappa 1",6,"G1"],["lalmahappa 2",6,"G1"],["nimeshan aiyya 1",6,"G1"],["nimeshan aiyya 2",6,"G1"],["nimeshan aiyya 3",6,"G1"],["nimeshan aiyya 4",6,"G1"],["prasanna 1",6,"G1"],["prasanna 2",6,"G1"],["prasanna 3",6,"G1"],["prasanna 4",6,"G1"],["piyal bappa 1",7,"G1"],["piyal bappa 2",7,"G1"],["piyal bappa 3",7,"G1"],["piyal bappa 4",7,"G1"],["dineshi boy",7,"G1"],["mla nanada 1",7,"G1"],["mla nanada 2",7,"G1"],["mla nanada 3",7,"G1"],["mla nanada 4",7,"G1"],["malisha akka boy",7,"G1"],["loku nanda( renuka) 1",8,"G1"],["loku nanda( renuka) 2",8,"G1"],["asari akka 1",8,"G1"],["asari akka 2",8,"G1"],["manisha 1",8,"G1"],["manisha 2",8,"G1"],["thishari akka 1",8,"G1"],["thishari akka 2",8,"G1"],["mallika nanada",9,"G1"],["nadee 1",9,"G1"],["nadee 2",9,"G1"],["nadee 3",9,"G1"],["shani 1",9,"G1"],["shani 2",9,"G1"],["rupika nanada 1",9,"G1"],["rupika nanada 2",9,"G1"],["shindi 1",9,"G1"],["shindi 2",9,"G1"],["chandra aiyya 1",10,"G3"],["chandra aiyya 2",10,"G3"],["Mrs.Hilda",10,"G3"],["Mr.Visrosh and family 1",10,"G3"],["Mr.Visrosh and family 2",10,"G3"],["Mr.Visrosh and family 3",10,"G3"],["Mrs.Seeyani",11,"G3"],["Mr.Laksiri and family 1",11,"G3"],["Mr.Laksiri and family 2",11,"G3"],["Mr.Jagath and Family 1",11,"G3"],["Mr.Jagath and Family 2",11,"G3"],["Brides Family 1",12,"B"],["Brides Family 2",12,"B"],["Brides Family 3",12,"B"],["Brides Family 4",12,"B"],["Loku Mama 1",12,"B"],["Loku Mama 2",12,"B"],["Loku Mama 3",12,"B"],["Loku Mama 4",12,"B"],["Loku Mama 5",12,"B"],["Dilka",12,"B"],["Loka nanda amma",13,"B"],["Nilanthi 1",13,"B"],["Nilanthi 2",13,"B"],["Ravi 1",13,"B"],["Ravi 2",13,"B"],["Ravi 3",13,"B"],["Ravi 4",13,"B"],["Ravi 5",13,"B"],["Ravi 6",13,"B"],["Rebecca",13,"B"],["Lakmini 1",14,"B"],["Lakmini 2",14,"B"],["Lakmini 3",14,"B"],["Renu 1",14,"B"],["Renu 2",14,"B"],["Merina 1",14,"B"],["Merina 2",14,"B"],["Dalas 1",14,"B"],["Dalas 2",14,"B"],["Shenuka",14,"B"],["Tani 1",15,"B"],["Tani 2",15,"B"],["Tani 3",15,"B"],["Tani 4",15,"B"],["Tani 5",15,"B"],["Piyani",15,"B"],["Samanthika 1",15,"B"],["Samanthika 2",15,"B"],["Methul",15,"B"],["Lilani",15,"B"],["Rathu mama 1",16,"B"],["Rathu mama 2",16,"B"],["Rathu mama 3",16,"B"],["Priya 1",16,"B"],["Priya 2",16,"B"],["Priya 3",16,"B"],["Priya 4",16,"B"],["Loku amma",16,"B"],["Hirunika",16,"B"],["Thimali",16,"B"],["Birty",17,"B"],["Nalaka 1",17,"B"],["Nalaka 2",17,"B"],["Bappa",17,"B"],["Sunil 1",17,"B"],["Sunil 2",17,"B"],["Sunil 3",17,"B"],["Sunil 4",17,"B"],["Car aiya",17,"B"],["Yashoda akka",17,"B"],["Buddi 1",18,"B"],["Buddi 2",18,"B"],["Buddi 3",18,"B"],["Dilini 1",18,"B"],["Dilini 2",18,"B"],["Dilini 3",18,"B"],["Sanji",18,"B"],["Chamindra",18,"B"],["Sadana 1",18,"B"],["Sadana 2",18,"B"],["Hashil",19,"B"],["Chuti",19,"B"],["Kalu 1",19,"B"],["Kalu 2",19,"B"],["Ruchira 1",19,"B"],["Ruchira 2",19,"B"],["Pami and Mona 1",19,"B"],["Pami and Mona 2",19,"B"],["Mayoma",19,"B"],["Dilasha amma",20,"B"],["Achchi",20,"B"],["Rangika 1",20,"B"],["Rangika 2",20,"B"],["Rangika 3",20,"B"],["Rangika 4",20,"B"],["Amanda",20,"B"],["Janaka | Thanuth | Samithra 1",20,"B"],["Janaka | Thanuth | Samithra 2",20,"B"],["Janaka | Thanuth | Samithra 3",20,"B"],["mayura",21,"G3"],["Jude uncl",21,"G3"],["dilan",21,"G3"],["thushara kiri",21,"G3"],["mangala ancl",21,"G3"],["Mr. Prasanna",21,"G3"],["Mr.Ushan",21,"G3"],["Mr.chaminda and family 1",21,"G3"],["Mr.chaminda and family 2",21,"G3"],["nishan",22,"G3"],["raju",22,"G3"],["sanath",22,"G3"],["Ranil Fernando",22,"G3"],["Serviyer",22,"G3"],["Mr.Piyanga and family 1",22,"G3"],["Mr.Piyanga and family 2",22,"G3"],["Mr.Samantha and family 1",22,"G3"],["Mr.Samantha and family 2",22,"G3"],["Mr.Sugath",22,"G3"],["ravindu",23,"G4"],["pasindu 1",23,"G4"],["pasindu 2",23,"G4"],["Praveen",23,"G4"],["heshan",23,"G4"],["Shashen",23,"G4"],["Sithum",23,"G4"],["maleesha",23,"G4"],["ashain aiyya",23,"G4"],["yumal sir",23,"G4"],["nipuna aiyya",24,"G5"],["sachini akka",24,"G5"],["eranda aiyya",24,"G5"],["sanjaya sir",24,"G5"],["kasun aiyya (2)",24,"G5"],["shainy abans",24,"G5"],["ravi",24,"G3"],["supem",24,"G3"],["Mr.Susantha and family 1",24,"G3"],["Mr.Susantha and family 2",24,"G3"],["Photographer 1","P","V"],["Photographer 2","P","V"],["Photographer 3","P","V"],["Photographer 4","P","V"]];
+const COL={B:'#e57fa8',G1:'#4a78d4',G2:'#8b6bd9',G3:'#25a08c',G4:'#e0a02e',G5:'#7b8794',V:'#999'};
+const LAB={B:'Bride’s side',G1:'Groom: father’s side',G2:'Groom: mother’s side',G3:'Father’s friends',G4:'Groom’s friends',G5:'Groom’s office',V:'Vendor'};
+const KEY='wsc3',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const legend='<div class="lg">'+Object.keys(LAB).map(k=>`<span><i style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('')+'</div>';
+let S,floor='d',sel=null,scale=.5,hits=new Set(),rt=0;
+function pos(id){const n=+id;
+ if(id=='H')return{x:665,y:30,f:'d'};if(id=='P')return{x:480,y:20,f:'d'};
+ if(n<=11){const b=Math.floor((n-1)/3),k=(n-1)%3,c=b%2?2-k:k;return{x:60+c*240,y:200+b*230+(k==1?115:0),f:'d'}}
+ if(n<=20){const b=Math.floor((n-12)/3),k=(n-12)%3,c=b%2?2-k:k;return{x:1480-c*240,y:200+b*230+(k==1?115:0),f:'d'}}
+ if(n<=24)return{x:40+(n-21)*240,y:60,f:'u'};
+ return{x:40+(n%6)*230,y:40,f:floor}}
+function init(){S={g:D.map(a=>({n:a[0],t:String(a[1]),c:a[2]})),T:{}};
+ ['H'].concat(Array.from({length:24},(_,i)=>String(i+1)),['P']).forEach(id=>S.T[id]=pos(id))}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.g||!S.T)init();
+let hist=[],docRef=null,ro=false,wt=0;
+const stat=m=>{$('stt').textContent=m};
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+function push(now){if(!docRef||ro)return;clearTimeout(wt);wt=setTimeout(async()=>{try{await docRef.set({s:JSON.stringify(S)});stat('Saved for everyone ✓')}catch(e){ro=true;stat('View only: changes are not saved')}},now?0:700)}
+const cnt=id=>S.g.filter(g=>g.t==id).length;
+const lbl=id=>{const T=S.T[id];return T&&T.nm?T.nm:id=='H'?'Couple’s settee':id=='P'?'Photographers':'Table '+id};
+const ord=()=>Object.keys(S.T).sort((a,b)=>(isNaN(a)?(a=='H'?-1:999):+a)-(isNaN(b)?(b=='H'?-1:999):+b));
+function fit(){const W=floor=='d'?1750:1100;scale=Math.max(.3,Math.min(1,($('wrap').clientWidth-16)/W));$('z').value=scale}
+const KIND={r:['Round table'],q:['Rectangle table'],dance:['Dance floor',260,260],stage:['Stage / DJ',240,110],buffet:['Buffet',240,70],bar:['Bar',200,70],cake:['Cake table',110,70],photo:['Photo booth',110,110],text:['Label',160,50]};
+function geo(id,T,N){const k=id=='H'?'h':T.k||'r';let w=110,h=110,p=[];
+ if(k=='h'){w=Math.max(320,N*32+20);h=56;for(let i=0;i<N;i++){const x=10+i*30;p.push([x,-26,x+9,i%2?-42:-58])}}
+ else if(k=='q'){const a=Math.ceil(N/2);w=Math.max(110,a*36+16);h=70;for(let i=0;i<N;i++){const u=i<a,x=10+(u?i:i-a)*36;p.push([x,u?-26:h+8,x+9,u?-42:h+38])}}
+ else for(let i=0;i<N;i++){const a=i/N*2*Math.PI-Math.PI/2;p.push([55+68*Math.cos(a)-9,55+68*Math.sin(a)-9,55+100*Math.cos(a),55+100*Math.sin(a)])}
+ return{w,h,p}}
+function render(){const W=floor=='d'?1750:1100,H=floor=='d'?1250:330,fl=$('fl');
+ $('sizer').style.cssText=`width:${W*scale}px;height:${H*scale}px`;
+ fl.style.cssText=`width:${W}px;height:${H}px;transform:scale(${scale})`;fl.className=scale>=.85?'names':'';
+ let h='';
+ for(const id of ord()){const T=S.T[id];if(T.f!=floor)continue;
+  if(T.k=='x'){h+=`<div class="tbl dec dk-${T.dk} ${sel==id?'sel':''}" data-id="${id}" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px"><b>${esc(T.nm)}</b></div>`;continue}
+  const gs=S.g.filter(g=>g.t==id),cap=T.n||(id=='H'?2:10),G=geo(id,T,Math.max(cap,gs.length));
+  const cl=['tbl',gs.length?gs[0].c[0]:'',sel==id?'sel':'',hits.has(id)?'hit':''].join(' ');let s='';
+  G.p.forEach((q,i)=>{const g=gs[i];s+=`<div class="st" style="left:${q[0]}px;top:${q[1]}px;background:${g?COL[g.c]:'transparent'}"></div>`;
+   if(g)s+=`<div class="nm" title="${esc(g.n)}" style="left:${q[2]}px;top:${q[3]}px">${esc(g.n.length>13?g.n.slice(0,12)+'…':g.n)}</div>`});
+  h+=`<div class="${cl}" data-id="${id}" style="left:${T.x}px;top:${T.y}px;width:${G.w}px;height:${G.h}px;border-radius:${G.w!=G.h?'12px':'50%'}">${s}<b>${esc(T.nm||(id=='H'?'Couple’s settee':id=='P'?'Photo':id))}</b><small class="${gs.length>cap?'w':''}">${gs.length}/${cap}</small></div>`}
+ if(floor=='d')h+='<div class="ais" style="left:825px;top:120px;height:1080px"></div><div class="ent" style="left:695px;top:1190px">▲ ENTRANCE</div>';
+ fl.innerHTML=h;$('stats').textContent='Guests: '+S.g.length+' · Tables: '+ord().filter(id=>S.T[id].k!='x').length}
+function panel(){const P=$('side'),T=S.T[sel];
+ if(!T){P.innerHTML='<p>Tap a table to see who sits there. Drag tables, the dance floor and other items to move them. Use “+ Add…” for more shapes. Drag a name onto a table, or use its dropdown, to move a guest.</p>'+legend;return}
+ const x=T.k=='x',cap=T.n||(sel=='H'?2:10),idx=x?[]:S.g.map((g,i)=>i).filter(i=>S.g[i].t==sel);
+ const opts=ord().filter(k=>S.T[k].k!='x').map(k=>`<option value="${k}">${esc(lbl(k))} (${cnt(k)})</option>`).join('');
+ let h=`<h2>${esc(lbl(sel))} <small>${x?'':idx.length+'/'+cap+' · '}${T.f=='d'?'Downstairs':'Upstairs'}</small></h2><label>Name <input id="pn" value="${esc(T.nm||'')}" placeholder="${esc(lbl(sel))}"></label>`;
+ h+=x?`<label>Width <input id="pw" type="number" value="${T.w}"> Height <input id="ph" type="number" value="${T.h}"></label>`:`<label>Seats <input id="ps" type="number" min="2" max="24" value="${cap}"> Shape <select id="pk"><option value="r">Round</option><option value="q"${T.k=='q'?' selected':''}>Rectangle</option></select></label>`;
+ if(idx.length>cap)h+='<p class="w">More guests than seats</p>';
+ h+='<ul>'+idx.map(i=>{const g=S.g[i];return `<li draggable="true" data-i="${i}"><i style="background:${COL[g.c]}" title="${LAB[g.c]}"></i>${esc(g.n)}<select data-i="${i}">${opts.replace(`value="${sel}"`,`value="${sel}" selected`)}</select></li>`}).join('')+'</ul>';
+ if(!idx.length)h+='<button id="del">Delete</button>';
+ P.innerHTML=h+legend}
+function move(i,t){snap();S.g[i].t=t;save();render();panel()}
+$('fl').onpointerdown=e=>{const el=e.target.closest('.tbl');if(!el)return;const id=el.dataset.id,T=S.T[id],sx=e.clientX,sy=e.clientY,ox=T.x,oy=T.y;let mv=0;
+ const m=ev=>{const dx=(ev.clientX-sx)/scale,dy=(ev.clientY-sy)/scale;if(!mv&&Math.abs(dx)+Math.abs(dy)>4){if(ro)return;snap();mv=1}if(mv){T.x=Math.max(0,Math.round(ox+dx));T.y=Math.max(0,Math.round(oy+dy));el.style.left=T.x+'px';el.style.top=T.y+'px'}};
+ const u=()=>{removeEventListener('pointermove',m);removeEventListener('pointerup',u);if(mv)save();else{sel=id;render();panel()}};
+ addEventListener('pointermove',m);addEventListener('pointerup',u)};
+$('fl').ondragover=e=>{if(e.target.closest('.tbl'))e.preventDefault()};
+$('fl').ondrop=e=>{const el=e.target.closest('.tbl');if(el){e.preventDefault();move(+e.dataTransfer.getData('text'),el.dataset.id)}};
+$('side').ondragstart=e=>{const li=e.target.closest('li');if(li)e.dataTransfer.setData('text',li.dataset.i)};
+$('side').onchange=e=>{const t=e.target,T=S.T[sel];if(t.matches('li select'))return move(+t.dataset.i,t.value);if(!T)return;snap();
+ if(t.id=='pn')T.nm=t.value.trim()||undefined;if(t.id=='ps')T.n=Math.min(24,Math.max(2,+t.value||10));if(t.id=='pk')T.k=t.value=='q'?'q':undefined;if(t.id=='pw')T.w=Math.max(40,+t.value||100);if(t.id=='ph')T.h=Math.max(30,+t.value||60);save();render();panel()};
+$('side').onclick=e=>{if(e.target.id=='del'){snap();delete S.T[sel];sel=null;save();render();panel()}};
+function setFloor(f){floor=f;$('fd').className=f=='d'?'on':'';$('fu').className=f=='u'?'on':'';fit();render()}
+$('fd').onclick=()=>setFloor('d');$('fu').onclick=()=>setFloor('u');
+$('z').oninput=e=>{scale=+e.target.value;render()};
+$('add').onchange=e=>{const v=e.target.value;e.target.value='';if(!v)return;snap();const w=$('wrap'),x=Math.round(w.scrollLeft/scale+60),y=Math.round(w.scrollTop/scale+60);let id,T;
+ if(v=='r'||v=='q'){id=String(Math.max(0,...Object.keys(S.T).filter(k=>!isNaN(k)).map(Number))+1);T={x,y,f:floor};if(v=='q')T.k='q'}
+ else{const K=KIND[v];id='x'+Date.now();T={x,y,f:floor,k:'x',dk:v,nm:K[0],w:K[1],h:K[2]}}
+ S.T[id]=T;sel=id;save();render();panel()};
+$('q').oninput=e=>{const q=e.target.value.trim().toLowerCase();hits=new Set(q?S.g.filter(g=>g.n.toLowerCase().includes(q)).map(g=>g.t):[]);render()};
+$('q').onkeydown=e=>{if(e.key=='Enter'&&hits.size){const id=[...hits][0];if(S.T[id].f!=floor)setFloor(S.T[id].f);sel=id;render();panel();const el=document.querySelector(`.tbl[data-id="${id}"]`);if(el)el.scrollIntoView({block:'center',inline:'center'})}};
+$('exp').onclick=()=>{const t='Guest,Side,Table\n'+S.g.map(g=>`"${g.n.replace(/"/g,'""')}",${g.c[0]=='B'?'Bride':g.c[0]=='G'?'Groom':'Vendor'},${g.t}`).join('\n');
+ $('side').innerHTML='<h2>Export</h2><p>Select all and copy:</p><textarea readonly>'+esc(t)+'</textarea>';sel=null;render()};
+$('xlsx').onclick=()=>{
+  const guests=[['Guest name','Side','Table','Table name','Floor'],...S.g.map(g=>[g.n,g.c[0]=='B'?'Bride':g.c[0]=='G'?'Groom':'Vendor',g.t,lbl(g.t),S.T[g.t]?.f=='u'?'Upstairs':'Downstairs'])];
+  const tables=[['Table','Table name','Floor','Capacity','Guests'],...ord().filter(id=>S.T[id].k!='x').map(id=>[id,lbl(id),S.T[id].f=='u'?'Upstairs':'Downstairs',S.T[id].n||(id=='H'?2:10),cnt(id)])];
+  if(!window.XLSX){const csv='\\ufeff'+guests.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='wedding-guests.csv';a.click();URL.revokeObjectURL(a.href);stat('Downloaded CSV fallback');return}
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guests),'Guest List');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(tables),'Table Summary');
+  XLSX.writeFile(wb,'wedding-seating-chart.xlsx');stat('Excel downloaded ✓')
+};
+$('print').onclick=()=>window.print();
+$('rst').onclick=()=>{const b=$('rst');if(b.dataset.s){clearTimeout(rt);delete b.dataset.s;b.textContent='Reset';snap();init();sel=null;save();render();panel()}else{b.dataset.s=1;b.textContent='Click again to reset';rt=setTimeout(()=>{delete b.dataset.s;b.textContent='Reset'},3000)}};
+$('imp').onclick=()=>$('file').click();
+function csv(t){return t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const r=[];let c='',q=0;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){r.push(c);c=''}else c+=ch}r.push(c);return r.map(x=>x.trim())})}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const R=csv(await f.text()),h=R[0].map(x=>x.toLowerCase());
+ const ni=h.findIndex(x=>/guest|name/.test(x)),ti=h.findIndex(x=>/table/.test(x)),si=h.findIndex(x=>/side/.test(x));
+ if(ni<0||ti<0){$('side').innerHTML='<p class="w">CSV needs a Guest (or Name) column and a Table column.</p>';return}
+ snap();let n=0;for(const r of R.slice(1)){const nm=r[ni],t=String(r[ti]||'').replace(/^table\s*/i,'');if(!nm||!t)continue;
+  if(!S.T[t])S.T[t]=pos(t);
+  const g=S.g.find(x=>x.n.toLowerCase()==nm.toLowerCase());
+  if(g)g.t=t;else{const s=(r[si]||'').toLowerCase();S.g.push({n:nm,t,c:s[0]=='b'?'B':s[0]=='g'?'G4':'V'})}n++}
+ save();render();panel();e.target.value='';$('side').innerHTML='<p>Imported '+n+' guests.</p>'+legend};
+$('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();render();panel()}};
+
+// Live collaboration: Firebase Realtime Database
+let cloudDb=null, cloudRef=null, applyingRemote=false, cloudReady=false;
+const ROOM_KEY='wsc_room_id', CFG_KEY='wsc_firebase_config';
+let roomId=new URLSearchParams(location.search).get('room') || localStorage.getItem(ROOM_KEY) || '';
+if(!roomId){const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);roomId='wsc-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
+localStorage.setItem(ROOM_KEY,roomId);
+function roomUrl(){const u=new URL(location.href);u.searchParams.set('room',roomId);return u.href}
+function cloudStatus(m){$('stt').textContent=m}
+function connectCloud(cfg){
+ if(!window.firebase){cloudStatus('Firebase library could not load. Check internet connection.');return}
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(cfg);
+  firebase.auth().signInAnonymously().then(()=>{
+  cloudDb=firebase.database();
+  cloudRef=cloudDb.ref('weddingSeatingRooms/'+roomId);
+  cloudRef.on('value',snapShot=>{
+   const val=snapShot.val();
+   if(val&&val.state&&!applyingRemote){
+    try{
+     const incoming=JSON.parse(val.state);
+     if(JSON.stringify(incoming)!==JSON.stringify(S)){
+      applyingRemote=true;S=incoming;
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      render();panel();applyingRemote=false;
+     }
+     cloudReady=true;cloudStatus('● Live synced · Room '+roomId);
+    }catch(e){applyingRemote=false;cloudStatus('Cloud data could not be read')}
+   }else if(!val){
+    cloudRef.set({state:JSON.stringify(S),updatedAt:Date.now()}).then(()=>{cloudReady=true;cloudStatus('● Live sharing active · Room '+roomId)}).catch(err=>cloudStatus('Cloud error: '+err.message));
+   }else{cloudReady=true;cloudStatus('● Live synced · Room '+roomId)}
+  },err=>cloudStatus('Database access error: '+err.message));
+  }).catch(err=>cloudStatus('Anonymous sign-in failed: '+err.message));
+  localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
+ }catch(e){cloudStatus('Connection failed: '+e.message)}
+}
+function pushCloud(){
+ if(!cloudRef||!cloudReady||applyingRemote)return;
+ clearTimeout(wt);wt=setTimeout(()=>{
+  cloudRef.set({state:JSON.stringify(S),updatedAt:Date.now()})
+   .then(()=>cloudStatus('● Live synced · Room '+roomId))
+   .catch(err=>cloudStatus('Sync error: '+err.message));
+ },350);
+}
+// Override local save so every change syncs to the shared room.
+const originalSave=save;
+save=function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushCloud()};
+$('setupCloud').onclick=()=>{
+ const existing=localStorage.getItem(CFG_KEY)||'';
+ const raw=prompt('Paste your Firebase Web App config JSON (Firebase Console → Project settings → Your apps).\\nExample: {"apiKey":"...","authDomain":"...","databaseURL":"https://YOUR-PROJECT-default-rtdb.firebaseio.com","projectId":"...","appId":"..."}',existing);
+ if(raw===null)return;
+ try{
+  const cfg=JSON.parse(raw);
+  if(!cfg.apiKey||!cfg.databaseURL||!cfg.projectId)throw new Error('Please include apiKey, databaseURL and projectId.');
+  if(firebase.apps.length)firebase.app().delete().then(()=>connectCloud(cfg));else connectCloud(cfg);
+ }catch(e){alert('Invalid Firebase config: '+e.message)}
+};
+$('shareRoom').onclick=async()=>{
+ const link=roomUrl();
+ try{await navigator.clipboard.writeText(link);cloudStatus('Live room link copied · '+roomId)}
+ catch(e){prompt('Copy this live room link:',link)}
+};
+(async()=>{
+ const raw=localStorage.getItem(CFG_KEY);
+ if(raw){try{connectCloud(JSON.parse(raw))}catch(e){cloudStatus('Tap Connect cloud to configure sharing')}}
+ else cloudStatus('Local mode · Connect cloud to enable live sharing');
+})();
+fit();render();panel();
+</script></body></html>
