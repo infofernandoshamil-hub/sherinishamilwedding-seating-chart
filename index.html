@@ -72,7 +72,7 @@ button{cursor:pointer}button.on{background:var(--acc);color:#fff;border-color:va
 <option value="G2">Groom: mother’s side</option><option value="G3">Father’s friends</option>
 <option value="G4">Groom’s friends</option><option value="G5">Groom’s office</option>
 <option value="V">Vendor</option></select></label>
-<label>Relationship / Category<input id="guestRelation" list="relationshipSuggestions" maxlength="80" required placeholder="Type a new category or choose a suggestion"><datalist id="relationshipSuggestions"></datalist><div class="rel-help">Type a category once (e.g. Bride’s mother side). Next time it will appear as a suggestion.</div></label>
+<label>Relationship / Category<input id="guestRelation" list="relationshipSuggestions" maxlength="80" placeholder="Type a new category or choose a suggestion"><datalist id="relationshipSuggestions"></datalist><div class="rel-help">Type a category once (e.g. Bride’s mother side). Next time it will appear as a suggestion.</div></label>
 <label>Assign to<select id="guestTable"></select></label>
 <div id="newTableFields" hidden>
 <label>New table name (optional)<input id="newTableName" maxlength="60" placeholder="e.g. Table 27"></label>
@@ -133,7 +133,7 @@ function render(){const W=floor=='d'?1750:1100,H=floor=='d'?1250:330,fl=$('fl');
   if(T.k=='x'){h+=`<div class="tbl dec dk-${T.dk} ${sel==id?'sel':''}" data-id="${id}" style="left:${T.x}px;top:${T.y}px;width:${T.w}px;height:${T.h}px"><b>${esc(T.nm)}</b></div>`;continue}
   const gs=S.g.filter(g=>g.t==id),cap=T.n||(id=='H'?2:10),G=geo(id,T,Math.max(cap,gs.length));
   const cl=['tbl',gs.length?gs[0].c[0]:'',sel==id?'sel':'',hits.has(id)?'hit':''].join(' ');let s='';
-  G.p.forEach((q,i)=>{const g=gs[i];s+=`<div class="st" style="left:${q[0]}px;top:${q[1]}px;background:${g?COL[g.c]:'transparent'}"></div>`;
+  G.p.forEach((q,i)=>{const g=gs[i];s+=`<div class="st" style="left:${q[0]}px;top:${q[1]}px;background:${g?(g.c==='B'?(g.r?relColor(g.r):'#999999'):COL[g.c]):'transparent'}"></div>`;
    if(g)s+=`<div class="nm" title="${esc(g.n)}" style="left:${q[2]}px;top:${q[3]}px">${esc(g.n.length>13?g.n.slice(0,12)+'…':g.n)}</div>`});
   h+=`<div class="${cl}" data-id="${id}" style="left:${T.x}px;top:${T.y}px;width:${G.w}px;height:${G.h}px;border-radius:${G.w!=G.h?'12px':'50%'}">${s}<b>${esc(T.nm||(id=='H'?'Couple’s settee':id=='P'?'Photo':id))}</b><small class="${gs.length>cap?'w':''}">${gs.length}/${cap}</small></div>`}
  if(floor=='d')h+='<div class="ais" style="left:825px;top:120px;height:1080px"></div><div class="ent" style="left:695px;top:1190px">▲ ENTRANCE</div>';
