@@ -49,6 +49,9 @@ button{cursor:pointer}button.on{background:var(--acc);color:#fff;border-color:va
 #guestDialog .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #guestDialog button.primary{background:var(--acc);color:white;border-color:var(--acc)}
 #newTableFields{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+#guestDialog .rel-help{font-size:11px;color:var(--mut);margin-top:3px}
+#side li .guest-rel{display:block;color:var(--mut);font-size:11px;font-weight:400;white-space:normal}
+#side li .guest-info{min-width:0;flex:1}
 </style></head><body>
 <div id="bar"><h1>Seating chart</h1>
 <button id="fd" class="on">Downstairs</button><button id="fu">Upstairs</button>
@@ -65,6 +68,8 @@ button{cursor:pointer}button.on{background:var(--acc);color:#fff;border-color:va
 <option value="G2">Groom: mother’s side</option><option value="G3">Father’s friends</option>
 <option value="G4">Groom’s friends</option><option value="G5">Groom’s office</option>
 <option value="V">Vendor</option></select></label>
+<label>Relationship to Bride / Groom<select id="guestRelation">
+<option value="">— Select relationship —</option><option>Father</option><option>Mother</option><option>Husband</option><option>Wife</option><option>Son</option><option>Daughter</option><option>Brother</option><option>Sister</option><option>Grandfather</option><option>Grandmother</option><option>Uncle</option><option>Aunt</option><option>Cousin</option><option>Nephew</option><option>Niece</option><option>Friend</option><option>Office colleague</option><option>Neighbour</option><option value="Other">Other (type relationship)</option></select><input id="guestRelationOther" maxlength="80" placeholder="Enter relationship" style="display:none;margin-top:6px"><div class="rel-help">This relationship will be saved with this guest and shown in the table guest list.</div></label>
 <label>Assign to<select id="guestTable"></select></label>
 <div id="newTableFields" hidden>
 <label>New table name (optional)<input id="newTableName" maxlength="60" placeholder="e.g. Table 27"></label>
@@ -97,23 +102,6 @@ function init(){S={g:D.map(a=>({n:a[0],t:String(a[1]),c:a[2]})),T:{}};
  ['H'].concat(Array.from({length:24},(_,i)=>String(i+1)),['P']).forEach(id=>S.T[id]=pos(id))}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.g||!S.T)init();
-const DATA_VERSION=2, DATA_VERSION_KEY='wsc_guest_data_version';
-const TABLE_META=[["H","Downstairs",2],["1","Downstairs",10],["2","Downstairs",10],["3","Downstairs",10],["4","Downstairs",10],["5","Downstairs",10],["6","Downstairs",10],["7","Downstairs",10],["8","Downstairs",10],["9","Downstairs",10],["10","Downstairs",10],["11","Downstairs",10],["12","Downstairs",10],["13","Downstairs",10],["14","Downstairs",10],["15","Downstairs",10],["16","Downstairs",10],["17","Downstairs",10],["18","Downstairs",10],["19","Downstairs",10],["20","Downstairs",10],["21","Upstairs",10],["22","Upstairs",10],["23","Upstairs",10],["24","Upstairs",10],["P","Downstairs",10]];
-function applyOfficialGuestData(target){
- const colors=new Map((target.g||[]).map(g=>[String(g.n).toLowerCase(),g.c]));
- target.g=D.map(a=>({n:a[0],t:String(a[1]),c:(a[2][0]=='G'?(colors.get(String(a[0]).toLowerCase())||a[2]):a[2])}));
- for(const [id,floorName,capacity] of TABLE_META){
-  if(!target.T[id])target.T[id]=pos(id);
-  target.T[id].f=floorName==='Upstairs'?'u':'d';
-  target.T[id].n=capacity;
- }
- return target;
-}
-// Apply the spreadsheet once locally. Existing floor-plan positions and custom objects remain intact.
-if(localStorage.getItem(DATA_VERSION_KEY)!==String(DATA_VERSION)){
- S=applyOfficialGuestData(S);
- try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DATA_VERSION_KEY,String(DATA_VERSION))}catch(e){}
-}
 let hist=[],docRef=null,ro=false,wt=0;
 const stat=m=>{$('stt').textContent=m};
 function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()}
@@ -149,7 +137,7 @@ function panel(){const P=$('side'),T=S.T[sel];
  let h=`<h2>${esc(lbl(sel))} <small>${x?'':idx.length+'/'+cap+' · '}${T.f=='d'?'Downstairs':'Upstairs'}</small></h2><label>Name <input id="pn" value="${esc(T.nm||'')}" placeholder="${esc(lbl(sel))}"></label>`;
  h+=x?`<label>Width <input id="pw" type="number" value="${T.w}"> Height <input id="ph" type="number" value="${T.h}"></label>`:`<label>Seats <input id="ps" type="number" min="2" max="24" value="${cap}"> Shape <select id="pk"><option value="r">Round</option><option value="q"${T.k=='q'?' selected':''}>Rectangle</option></select></label>`;
  if(idx.length>cap)h+='<p class="w">More guests than seats</p>';
- h+='<ul>'+idx.map(i=>{const g=S.g[i];return `<li draggable="true" data-i="${i}"><i style="background:${COL[g.c]}" title="${LAB[g.c]}"></i>${esc(g.n)}<select data-i="${i}">${opts.replace(`value="${sel}"`,`value="${sel}" selected`)}</select></li>`}).join('')+'</ul>';
+ h+='<ul>'+idx.map(i=>{const g=S.g[i];return `<li draggable="true" data-i="${i}"><i style="background:${COL[g.c]}" title="${LAB[g.c]}"></i><span class="guest-info">${esc(g.n)}${g.r?`<span class="guest-rel">${esc(g.r)}</span>`:''}</span><select data-i="${i}">${opts.replace(`value="${sel}"`,`value="${sel}" selected`)}</select></li>`}).join('')+'</ul>'; 
  if(!idx.length)h+='<button id="del">Delete</button>';
  P.innerHTML=h+legend}
 function move(i,t){snap();S.g[i].t=t;save();render();panel()}
@@ -175,18 +163,19 @@ $('addGuest').onclick=()=>{
  select.innerHTML=ord().filter(id=>S.T[id].k!='x').map(id=>`<option value="${esc(id)}">${esc(lbl(id))} (${cnt(id)} guests)</option>`).join('')+'<option value="__new">＋ Create a new table</option>';
  if(sel && S.T[sel] && S.T[sel].k!='x')select.value=sel;
  $('newTableFields').hidden=select.value!=='__new';
- $('newTableFloor').value=floor;$('guestName').value='';$('guestSide').value='G4';
+ $('newTableFloor').value=floor;$('guestName').value='';$('guestSide').value='G4';$('guestRelation').value='';$('guestRelationOther').value='';$('guestRelationOther').style.display='none';
  $('guestDialog').showModal();$('guestName').focus();
 };
 $('guestTable').onchange=()=>{$('newTableFields').hidden=$('guestTable').value!=='__new'};
+$('guestRelation').onchange=()=>{const other=$('guestRelation').value==='Other';$('guestRelationOther').style.display=other?'block':'none';$('guestRelationOther').required=other;if(other)$('guestRelationOther').focus()};
 $('cancelGuest').onclick=()=> $('guestDialog').close();
 $('guestForm').onsubmit=e=>{
  e.preventDefault();
- const name=$('guestName').value.trim(),side=$('guestSide').value,target=$('guestTable').value;
- if(!name){$('guestName').focus();return} if(!target)return;
+ const name=$('guestName').value.trim(),side=$('guestSide').value,target=$('guestTable').value,relChoice=$('guestRelation').value,relationship=relChoice==='Other'?$('guestRelationOther').value.trim():relChoice;
+ if(!name){$('guestName').focus();return} if(relChoice==='Other'&&!relationship){$('guestRelationOther').focus();return} if(!target)return;
  snap();let tableId=target;
  if(target==='__new'){
-  tableId=String(Math.max(0,...Object.keys(S.T).filter(k=>/^\\d+$/.test(k)).map(Number))+1);
+  tableId=String(Math.max(0,...Object.keys(S.T).filter(k=>/^\d+$/.test(k)).map(Number))+1);
   const f=$('newTableFloor').value,wrap=$('wrap');
   const x=Math.max(20,Math.round((wrap.scrollLeft+60)/scale)),y=Math.max(20,Math.round((wrap.scrollTop+60)/scale));
   const table={x,y,f,n:Math.max(2,Math.min(24,+$('newTableSeats').value||10))};
@@ -194,16 +183,16 @@ $('guestForm').onsubmit=e=>{
   const tableName=$('newTableName').value.trim();if(tableName)table.nm=tableName;
   S.T[tableId]=table;
  }
- S.g.push({n:name,t:tableId,c:side});sel=tableId;
+ S.g.push({n:name,t:tableId,c:side,...(relationship?{r:relationship}:{})});sel=tableId;
  save();render();if(S.T[tableId].f!==floor)setFloor(S.T[tableId].f);panel();
  $('guestDialog').close();
 };
 $('q').oninput=e=>{const q=e.target.value.trim().toLowerCase();hits=new Set(q?S.g.filter(g=>g.n.toLowerCase().includes(q)).map(g=>g.t):[]);render()};
 $('q').onkeydown=e=>{if(e.key=='Enter'&&hits.size){const id=[...hits][0];if(S.T[id].f!=floor)setFloor(S.T[id].f);sel=id;render();panel();const el=document.querySelector(`.tbl[data-id="${id}"]`);if(el)el.scrollIntoView({block:'center',inline:'center'})}};
-$('exp').onclick=()=>{const t='Guest,Side,Table\n'+S.g.map(g=>`"${g.n.replace(/"/g,'""')}",${g.c[0]=='B'?'Bride':g.c[0]=='G'?'Groom':'Vendor'},${g.t}`).join('\n');
+$('exp').onclick=()=>{const t='Guest,Side,Relationship,Table\n'+S.g.map(g=>`"${g.n.replace(/"/g,'""')}",${g.c[0]=='B'?'Bride':g.c[0]=='G'?'Groom':'Vendor'},"${String(g.r||'').replace(/"/g,'""')}",${g.t}`).join('\n');
  $('side').innerHTML='<h2>Export</h2><p>Select all and copy:</p><textarea readonly>'+esc(t)+'</textarea>';sel=null;render()};
 $('xlsx').onclick=()=>{
-  const guests=[['Guest name','Side','Table','Table name','Floor'],...S.g.map(g=>[g.n,g.c[0]=='B'?'Bride':g.c[0]=='G'?'Groom':'Vendor',g.t,lbl(g.t),S.T[g.t]?.f=='u'?'Upstairs':'Downstairs'])];
+  const guests=[['Guest name','Side','Relationship','Table','Table name','Floor'],...S.g.map(g=>[g.n,g.c[0]=='B'?'Bride':g.c[0]=='G'?'Groom':'Vendor',g.r||'',g.t,lbl(g.t),S.T[g.t]?.f=='u'?'Upstairs':'Downstairs'])];
   const tables=[['Table','Table name','Floor','Capacity','Guests'],...ord().filter(id=>S.T[id].k!='x').map(id=>[id,lbl(id),S.T[id].f=='u'?'Upstairs':'Downstairs',S.T[id].n||(id=='H'?2:10),cnt(id)])];
   if(!window.XLSX){const csv='\\ufeff'+guests.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='wedding-guests.csv';a.click();URL.revokeObjectURL(a.href);stat('Downloaded CSV fallback');return}
   const wb=XLSX.utils.book_new();
@@ -216,12 +205,12 @@ $('rst').onclick=()=>{const b=$('rst');if(b.dataset.s){clearTimeout(rt);delete b
 $('imp').onclick=()=>$('file').click();
 function csv(t){return t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const r=[];let c='',q=0;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){r.push(c);c=''}else c+=ch}r.push(c);return r.map(x=>x.trim())})}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const R=csv(await f.text()),h=R[0].map(x=>x.toLowerCase());
- const ni=h.findIndex(x=>/guest|name/.test(x)),ti=h.findIndex(x=>/table/.test(x)),si=h.findIndex(x=>/side/.test(x));
+ const ni=h.findIndex(x=>/guest|name/.test(x)),ti=h.findIndex(x=>/table/.test(x)),si=h.findIndex(x=>/side/.test(x)),ri=h.findIndex(x=>/relationship|relation/.test(x));
  if(ni<0||ti<0){$('side').innerHTML='<p class="w">CSV needs a Guest (or Name) column and a Table column.</p>';return}
  snap();let n=0;for(const r of R.slice(1)){const nm=r[ni],t=String(r[ti]||'').replace(/^table\s*/i,'');if(!nm||!t)continue;
   if(!S.T[t])S.T[t]=pos(t);
   const g=S.g.find(x=>x.n.toLowerCase()==nm.toLowerCase());
-  if(g)g.t=t;else{const s=(r[si]||'').toLowerCase();S.g.push({n:nm,t,c:s[0]=='b'?'B':s[0]=='g'?'G4':'V'})}n++}
+  if(g){g.t=t;if(ri>=0)g.r=r[ri]||g.r}else{const s=(r[si]||'').toLowerCase();S.g.push({n:nm,t,c:s[0]=='b'?'B':s[0]=='g'?'G4':'V',...(ri>=0&&r[ri]?{r:r[ri]}:{})})}n++}
  save();render();panel();e.target.value='';$('side').innerHTML='<p>Imported '+n+' guests.</p>'+legend};
 $('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();render();panel()}};
 
@@ -254,27 +243,16 @@ function connectCloud(cfg){
    const val=snapShot.val();
    if(val&&val.state&&!applyingRemote){
     try{
-     let incoming=JSON.parse(val.state);
-     if(Number(val.dataVersion||0)<DATA_VERSION){
-      incoming=applyOfficialGuestData(incoming);
-      applyingRemote=true;S=incoming;
-      try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DATA_VERSION_KEY,String(DATA_VERSION))}catch(e){}
-      render();panel();
-      cloudRef.set({state:JSON.stringify(S),updatedAt:Date.now(),dataVersion:DATA_VERSION})
-       .then(()=>{cloudReady=true;cloudStatus('● Live synced · Updated guest list · Room '+roomId)})
-       .catch(err=>cloudStatus('Cloud migration failed: '+err.message))
-       .finally(()=>{applyingRemote=false});
-      return;
-     }
+     const incoming=JSON.parse(val.state);
      if(JSON.stringify(incoming)!==JSON.stringify(S)){
       applyingRemote=true;S=incoming;
-      try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DATA_VERSION_KEY,String(DATA_VERSION))}catch(e){}
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
       render();panel();applyingRemote=false;
      }
      cloudReady=true;cloudStatus('● Live synced · Room '+roomId);
     }catch(e){applyingRemote=false;cloudStatus('Cloud data could not be read')}
    }else if(!val){
-    cloudRef.set({state:JSON.stringify(S),updatedAt:Date.now(),dataVersion:DATA_VERSION}).then(()=>{cloudReady=true;cloudStatus('● Live sharing active · Room '+roomId)}).catch(err=>cloudStatus('Cloud error: '+err.message));
+    cloudRef.set({state:JSON.stringify(S),updatedAt:Date.now()}).then(()=>{cloudReady=true;cloudStatus('● Live sharing active · Room '+roomId)}).catch(err=>cloudStatus('Cloud error: '+err.message));
    }else{cloudReady=true;cloudStatus('● Live synced · Room '+roomId)}
   },err=>cloudStatus('Database access error: '+err.message));
   }).catch(err=>cloudStatus('Anonymous sign-in failed: '+err.message));
