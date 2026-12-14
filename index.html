@@ -51,10 +51,11 @@ button{cursor:pointer}button.on{background:var(--acc);color:#fff;border-color:va
 #newTableFields{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 #guestDialog .rel-help{font-size:11px;color:var(--mut);margin-top:3px}
 #side li .guest-rel{display:block;font-size:11px;font-weight:600;white-space:normal;border-radius:5px;padding:1px 5px;margin-top:2px;width:max-content;max-width:100%}
-#side li .guest-rel-edit{width:112px;max-width:112px;margin-left:0;font-size:11px}
 #side li .guest-info{min-width:0;flex:1;cursor:pointer}
 #side li .guest-info:active{opacity:.7}
 #side li .guest-info{min-width:0;flex:1}
+#side li .guest-rel-edit{max-width:125px;min-width:92px;font-size:11px;padding:2px 4px}
+#side li .guest-rel-edit.new-cat{border-color:#aaa;background:#eee;color:#555}
 </style></head><body>
 <div id="bar"><h1>Seating chart</h1>
 <button id="fd" class="on">Downstairs</button><button id="fu">Upstairs</button>
@@ -71,7 +72,7 @@ button{cursor:pointer}button.on{background:var(--acc);color:#fff;border-color:va
 <option value="G2">Groom: mother’s side</option><option value="G3">Father’s friends</option>
 <option value="G4">Groom’s friends</option><option value="G5">Groom’s office</option>
 <option value="V">Vendor</option></select></label>
-<label>Relationship / Category<input id="guestRelation" list="relationshipSuggestions" maxlength="80" placeholder="Type a new category or choose a suggestion"><datalist id="relationshipSuggestions"></datalist><div class="rel-help">Type a category once (e.g. Bride’s mother side). Next time it will appear as a suggestion.</div></label>
+<label>Relationship / Category<input id="guestRelation" list="relationshipSuggestions" maxlength="80" required placeholder="Type a new category or choose a suggestion"><datalist id="relationshipSuggestions"></datalist><div class="rel-help">Type a category once (e.g. Bride’s mother side). Next time it will appear as a suggestion.</div></label>
 <label>Assign to<select id="guestTable"></select></label>
 <div id="newTableFields" hidden>
 <label>New table name (optional)<input id="newTableName" maxlength="60" placeholder="e.g. Table 27"></label>
@@ -94,7 +95,8 @@ const KEY='wsc3',$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const REL_PALETTE=['#d9488b','#7c5ce7','#159a91','#d18b18','#3985c9','#b35c35','#628b35','#a34dba','#477d91','#c45d70'];
 function relColor(label){let h=0;for(const c of String(label||''))h=(h*31+c.charCodeAt(0))>>>0;return REL_PALETTE[h%REL_PALETTE.length]}
-function updateRelSuggestions(){const list=$('relationshipSuggestions');if(list)list.innerHTML=[...new Set((S?.g||[]).map(g=>(g.r||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(r=>`<option value="${esc(r)}"></option>`).join('')}
+function relationshipCategories(){return [...new Set((S?.g||[]).map(g=>(g.r||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+function updateRelSuggestions(){const list=$('relationshipSuggestions');if(list)list.innerHTML=relationshipCategories().map(r=>`<option value="${esc(r)}"></option>`).join('')}
 function relTag(r){return r?`<span class="guest-rel" style="color:${relColor(r)};background:${relColor(r)}20">${esc(r)}</span>`:''}
 const legend='<div class="lg">'+Object.keys(LAB).map(k=>`<span><i style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('')+'</div>';
 let S,floor='d',sel=null,scale=.5,hits=new Set(),rt=0;
@@ -144,7 +146,7 @@ function panel(){const P=$('side'),T=S.T[sel];
  h+=x?`<label>Width <input id="pw" type="number" value="${T.w}"> Height <input id="ph" type="number" value="${T.h}"></label>`:`<label>Seats <input id="ps" type="number" min="2" max="24" value="${cap}"> Shape <select id="pk"><option value="r">Round</option><option value="q"${T.k=='q'?' selected':''}>Rectangle</option></select></label>`;
  if(idx.length>cap)h+='<p class="w">More guests than seats</p>';
  updateRelSuggestions();
- h+='<ul>'+idx.map(i=>{const g=S.g[i];return `<li draggable="true" data-i="${i}"><i style="background:${COL[g.c]}" title="${LAB[g.c]}"></i><span class="guest-info" title="Click to edit relationship">${esc(g.n)}${relTag(g.r)}</span><input class="guest-rel-edit" data-i="${i}" list="relationshipSuggestions" value="${esc(g.r||'')}" placeholder="+ Relationship" title="Type a new category or select a suggestion"><select data-i="${i}" title="Move guest to another table">${opts.replace(`value="${sel}"`,`value="${sel}" selected`)}</select></li>`}).join('')+'</ul>'; 
+ h+='<ul>'+idx.map(i=>{const g=S.g[i],cats=relationshipCategories(),relControl=g.c==='B'?`<select class="guest-rel-edit ${g.r?'':'new-cat'}" data-rel-i="${i}" title="Set Bride guest relationship"><option value="">＋ Relationship</option>${cats.map(r=>`<option value="${esc(r)}"${g.r===r?' selected':''}>${esc(r)}</option>`).join('')}<option value="__custom">＋ Custom…</option></select>`:'';return `<li draggable="true" data-i="${i}"><i style="background:${COL[g.c]}" title="${LAB[g.c]}"></i><span class="guest-info">${esc(g.n)}${relTag(g.r)}</span>${relControl}<select data-i="${i}" title="Move guest to another table">${opts.replace(`value="${sel}"`,`value="${sel}" selected`)}</select></li>`}).join('')+'</ul>'; 
  if(!idx.length)h+='<button id="del">Delete</button>';
  P.innerHTML=h+legend}
 function move(i,t){snap();S.g[i].t=t;save();render();panel()}
@@ -155,7 +157,7 @@ $('fl').onpointerdown=e=>{const el=e.target.closest('.tbl');if(!el)return;const 
 $('fl').ondragover=e=>{if(e.target.closest('.tbl'))e.preventDefault()};
 $('fl').ondrop=e=>{const el=e.target.closest('.tbl');if(el){e.preventDefault();move(+e.dataTransfer.getData('text'),el.dataset.id)}};
 $('side').ondragstart=e=>{const li=e.target.closest('li');if(li)e.dataTransfer.setData('text',li.dataset.i)};
-$('side').onchange=e=>{const t=e.target,T=S.T[sel];if(t.matches('.guest-rel-edit')){const i=+t.dataset.i,r=t.value.trim();snap();if(r)S.g[i].r=r;else delete S.g[i].r;save();panel();return}if(t.matches('li select'))return move(+t.dataset.i,t.value);if(!T)return;snap();
+$('side').onchange=e=>{const t=e.target,T=S.T[sel];if(t.matches('.guest-rel-edit')){const i=+t.dataset.relI;let value=t.value;if(value==='__custom'){value=prompt('Enter a new relationship/category:','');if(value===null){panel();return}value=value.trim()}if(value){snap();S.g[i].r=value;save();panel()}else if(!S.g[i].r){panel()}return}if(t.matches('li select'))return move(+t.dataset.i,t.value);if(!T)return;snap();
  if(t.id=='pn')T.nm=t.value.trim()||undefined;if(t.id=='ps')T.n=Math.min(24,Math.max(2,+t.value||10));if(t.id=='pk')T.k=t.value=='q'?'q':undefined;if(t.id=='pw')T.w=Math.max(40,+t.value||100);if(t.id=='ph')T.h=Math.max(30,+t.value||60);save();render();panel()};
 $('side').onclick=e=>{if(e.target.id=='del'){snap();delete S.T[sel];sel=null;save();render();panel()}};
 function setFloor(f){floor=f;$('fd').className=f=='d'?'on':'';$('fu').className=f=='u'?'on':'';fit();render()}
